@@ -1,0 +1,96 @@
+{
+  "provenance": {
+    "immutable_pixels_from_commit": "8e4d8568ed0f4666513f4e3f049a0c180cfadad0",
+    "approved_microcopy_regions_from_commit": "02dfdc83257cf9859f511bcfa7f11362c0d33529",
+    "description": "SHA-256 pixel fixtures; reference pixels are tightly packed RGB row-major, excluding only the two approved edit rectangles."
+  },
+  "canvas": {
+    "width": 240,
+    "height": 320,
+    "format": "RGB"
+  },
+  "approved_edit_regions": [
+    {
+      "name": "battery_status",
+      "x": 192,
+      "y": 8,
+      "width": 33,
+      "height": 21
+    },
+    {
+      "name": "footer_instruction",
+      "x": 71,
+      "y": 300,
+      "width": 98,
+      "height": 12
+    }
+  ],
+  "quota_interiors": [
+    {
+      "name": "short_quota",
+      "x": 77,
+      "y": 255,
+      "width": 141,
+      "height": 8
+    },
+    {
+      "name": "weekly_quota",
+      "x": 77,
+      "y": 276,
+      "width": 141,
+      "height": 8
+    }
+  ],
+  "assets": {
+    "offline": {
+      "immutable_pixels_sha256": "20227acb7bb70b18ca38ab15283579237c75480ae29074ab60174f10bb546500",
+      "battery_status_region_sha256": "1bd50c6bd4a8da6b28b7340508500ff00057eb054f5695d94cfd8fd26035c057",
+      "footer_instruction_region_sha256": "f4d16088eba47641f3cb6d6acbe45f73b30cc4a48e3e78180908e1865379c6cf",
+      "quota_interior_sha256": {
+        "short_quota": "d276b7de971c80938ffca0fea8905df0fd72bbc217d0cd3e73cfc63901506b60",
+        "weekly_quota": "c697d22af28c2a98551b0ad896874bc20a187fe963ca2bddc7078c4648906cc0"
+      },
+      "source_png_sha256": "690335f970af9a61c127eabff973c15c830fcd95eff919ec30670f31791e5a09"
+    },
+    "idle": {
+      "immutable_pixels_sha256": "b780969a535e8743d25f82587d0fd87accde560c9b4c9ad56e9d883159e0842f",
+      "battery_status_region_sha256": "1bd50c6bd4a8da6b28b7340508500ff00057eb054f5695d94cfd8fd26035c057",
+      "footer_instruction_region_sha256": "f4d16088eba47641f3cb6d6acbe45f73b30cc4a48e3e78180908e1865379c6cf",
+      "quota_interior_sha256": {
+        "short_quota": "45b34976f1820fdd48889c9ad109baa010e22a99a6295962eaf5dd1238ba5c03",
+        "weekly_quota": "f1bb395f6d3bbf6f7883ed2863d607b09e281c16fb36a2112b19d3fbd9cf767d"
+      },
+      "source_png_sha256": "bb91eedee94b618bd77191c302bf14c22b8e53d0e28f4e5b09b57eb9171ad0b0"
+    },
+    "working": {
+      "immutable_pixels_sha256": "f017b2d186a18f9bedb5ab396dcc40f28570de51c7d772250afa593bc109fe69",
+      "battery_status_region_sha256": "1bd50c6bd4a8da6b28b7340508500ff00057eb054f5695d94cfd8fd26035c057",
+      "footer_instruction_region_sha256": "f4d16088eba47641f3cb6d6acbe45f73b30cc4a48e3e78180908e1865379c6cf",
+      "quota_interior_sha256": {
+        "short_quota": "fb1cacfd077c8100a4487b4d20166438b2f079c651a715fb6a91c618a7b287cd",
+        "weekly_quota": "ff2c703233549cdbde7da60d113a8d4edbe800858e0eb4522caffa2928088ac2"
+      },
+      "source_png_sha256": "3c7872d8604a53204383295c1954f7468f88febec02e2a1d10ef5edd11e4f381"
+    },
+    "attention": {
+      "immutable_pixels_sha256": "50b1e0da21a02dc2309f31b158a646892addc7808928cbdeb13a498d4024f02f",
+      "battery_status_region_sha256": "1bd50c6bd4a8da6b28b7340508500ff00057eb054f5695d94cfd8fd26035c057",
+      "footer_instruction_region_sha256": "f4d16088eba47641f3cb6d6acbe45f73b30cc4a48e3e78180908e1865379c6cf",
+      "quota_interior_sha256": {
+        "short_quota": "b062fa72ac8b25a9d2d3f3d1a49985e2ce496b372cb2765ee6b441aca6e3c9e3",
+        "weekly_quota": "19e0c15e14a9ddcb2c57f38af5638250d3849673ca663b94b8146d7bf4ca684a"
+      },
+      "source_png_sha256": "b24dd2e189ab5ba6af0c3629e1be50da134a70be70a4537ef5da411a59c2b5e1"
+    },
+    "done": {
+      "immutable_pixels_sha256": "b7b99969f65f832338d100caa585027ce84ff86044a30dc525499ba5bdce0a95",
+      "battery_status_region_sha256": "1bd50c6bd4a8da6b28b7340508500ff00057eb054f5695d94cfd8fd26035c057",
+      "footer_instruction_region_sha256": "f4d16088eba47641f3cb6d6acbe45f73b30cc4a48e3e78180908e1865379c6cf",
+      "quota_interior_sha256": {
+        "short_quota": "b45b568d03b94bde2ef3052f0cfbd3ee33930d46288ef0b31bdbae590a9f3bfd",
+        "weekly_quota": "07c7c084a9e058ad099df16554c72042c6f4ab21a47fa83fa77cfa9d3ae300ba"
+      },
+      "source_png_sha256": "78be728c70e8b99b71f5bcabe1406ec5c4bb45fd85fe124e21d08512508d238b"
+    }
+  }
+}
