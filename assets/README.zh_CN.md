@@ -25,11 +25,26 @@
 | [`images/readme-hardware-specs.png`](images/readme-hardware-specs.png) | 2172 × 724，PNG RGBA | 保留为可选技术参考图，不再用于首页主视觉。于 2026-09-17 使用内置图像生成工具为本仓库生成；已根据文档中的硬件能力契约核对图中的六项标签与参数。 |
 | [`images/logo-wordmark.png`](images/logo-wordmark.png) | 1648 × 336，PNG RGBA | 从仓库原始 `images/logo.png` 中精确裁切并去除背景的黑色字标；用于中英文项目 README 的浅色主题。 |
 | [`images/logo-wordmark-dark.png`](images/logo-wordmark-dark.png) | 1648 × 336，PNG RGBA | 提取字标的白色版本；README 使用 `<picture>` 在 GitHub 深色主题下显示。 |
+| [`images/codex-body/offline.png`](images/codex-body/offline.png)、`idle.png`、`working.png`、`attention.png`、`done.png` | 每张 240 × 320，PNG RGB | 用户提供并明确授权在本仓库使用的 Codex Body 冻结产品美术素材。来源为用户提供的产品素材，不主张第三方许可。状态映射：OFFLINE→offline、IDLE→idle（图片上的文字为“Ready”）、WORKING→working、ATTENTION→attention、DONE→done。 |
 
 - 使用描述性命名，并记录尺寸、像素格式、转换步骤与目标路径。
 - 优先采用适合 240 × 320 RGB565 显示的格式，并纳入 Flash 与内部 RAM 考量。
 - 许可允许时保留可编辑源文件，并记录来源与许可。
 - 图片中不得包含设备二维码秘密、凭证或个人数据。
+
+五张 Codex Body 源 PNG 使用以下命令转换为生产资源：
+
+```bash
+python3 tools/generate_codex_body_assets.py
+```
+
+无外部依赖的确定性转换工具会验证输入为 240 × 320、8 位 RGB、非交错
+PNG，并生成 `main/generated/codex_body_*.rgb565`，采用 LVGL 9.5
+`LV_COLOR_FORMAT_RGB565` 所用的小端 RGB565 字节顺序。每张只读帧占
+153,600 字节；五张嵌入 Flash 共占 768,000 字节（750 KiB）。UI 直接引用
+Flash 中的嵌入数据，不在 RAM 中保留全屏可变图像帧。界面仅保留四个
+LVGL 对象（根、背景图、两个配额条）；配额条在常规 LVGL 绘制路径中渲染，
+不使用全屏画布。
 
 ## 音乐与音效（music）
 

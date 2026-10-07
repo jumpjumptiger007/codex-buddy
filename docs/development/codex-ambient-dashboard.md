@@ -57,6 +57,8 @@ The Companion is the only source of aggregate lifecycle truth. Session and turn 
 
 Passport owns the display, product interaction, buttons, microphone and speaker hardware access, local settings, bounded BLE parsing and transport events, and small deterministic projection logic. It displays the already-normalized snapshot; it does not aggregate Codex sessions or infer quota.
 
+The frozen Codex Body UI uses five user-authorized 240 × 320 backgrounds: OFFLINE, IDLE, WORKING, ATTENTION, and DONE. IDLE remains the semantic model state while its artwork says “Ready.” The native LVGL shell retains one root, one Flash-backed background image, and two dynamic remaining-quota overlays at `(77,255,141,8)` and `(77,276,141,8)`. Source PNGs are reproducibly converted to immutable RGB565 Flash assets; runtime image decoding and a full-screen mutable frame are not used. Bars display only an explicitly source-provided, valid `remaining_percent`; unavailable or absent values leave a neutral track. The current production transport still does not provide remaining percentage, so this UI checkpoint does not change the wire contract or establish live BLE-to-UI quota updates. This visual implementation does not complete R3 physical acceptance or declare the R4 gate complete. Physical rendering remains unverified.
+
 The BSP remains the owner of board-specific pins, display, buttons, battery and audio interfaces. Product behavior stays in application code. LVGL access outside its task holds bsp_lvgl_lock(). Button callbacks enqueue bounded work and never perform slow storage, networking, audio, or UI operations. Producers stop before their UI objects are destroyed.
 
 ### Content-free protocol and security

@@ -172,10 +172,16 @@ run_static_checks() {
         tests/test_passport_ui_presenter.c main/passport_ui_presenter.c \
         -o "${test_dir}/test_passport_ui_presenter"
     "${test_dir}/test_passport_ui_presenter"
+    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain \
+        tests/test_passport_ui_quota_bar.c main/passport_ui_quota_bar.c \
+        -lm -o "${test_dir}/test_passport_ui_quota_bar"
+    "${test_dir}/test_passport_ui_quota_bar"
     "${CC:-cc}" -std=c11 -Wall -Wextra -Werror \
         -Itests/passport_ui_stubs -Imain \
         tests/test_passport_ui_shell.c main/passport_ui_shell.c \
-        main/passport_ui_model.c main/passport_ui_presenter.c \
+        main/codex_body_assets.c main/passport_ui_model.c \
+        main/passport_ui_quota_bar.c \
+        -lm \
         -o "${test_dir}/test_passport_ui_shell"
     "${test_dir}/test_passport_ui_shell"
     "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain \
@@ -249,6 +255,7 @@ run_static_checks() {
     "${test_dir}/test_ambient_authenticated_session"
     PYTHONDONTWRITEBYTECODE=1 python3 tests/test_deep_sleep_contract.py
     PYTHONDONTWRITEBYTECODE=1 python3 tests/test_passport_ui_startup.py
+    PYTHONDONTWRITEBYTECODE=1 python3 tests/test_codex_body_assets.py
     PYTHONDONTWRITEBYTECODE=1 python3 tests/test_check_repo.py
     PYTHONDONTWRITEBYTECODE=1 python3 tests/test_verify_firmware.py
     PYTHONDONTWRITEBYTECODE=1 python3 tests/test_archive_firmware.py

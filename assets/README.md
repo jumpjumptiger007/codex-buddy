@@ -27,11 +27,27 @@ Store reusable source images and generated display assets in `images/`.
 | [`images/readme-hardware-specs.png`](images/readme-hardware-specs.png) | 2172 × 724, PNG RGBA | Optional technical infographic retained as a reference asset; it is no longer used as the homepage hero. Generated for this repository with the built-in image generation tool on 2026-09-17; the six labels and values were checked against the documented hardware contract. |
 | [`images/logo-wordmark.png`](images/logo-wordmark.png) | 1648 × 336, PNG RGBA | Transparent black wordmark extracted from the repository's original `images/logo.png`; embedded in both project README files for light backgrounds. |
 | [`images/logo-wordmark-dark.png`](images/logo-wordmark-dark.png) | 1648 × 336, PNG RGBA | White version of the extracted wordmark, used by the README `<picture>` element when GitHub is in dark mode. |
+| [`images/codex-body/offline.png`](images/codex-body/offline.png), `idle.png`, `working.png`, `attention.png`, `done.png` | Each 240 × 320, PNG RGB | Frozen Codex Body product artwork supplied by the user and explicitly authorized for this repository. It is user-provided product artwork; no third-party license is asserted. Lifecycle mapping is OFFLINE→offline, IDLE→idle (the baked label says “Ready”), WORKING→working, ATTENTION→attention, DONE→done. |
 
 - Use descriptive names and document dimensions, pixel format, conversion steps, and destination.
 - Prefer formats suitable for the 240 × 320 RGB565 display and account for Flash and internal RAM.
 - Preserve editable sources where licensing permits, and record the source and license.
 - Never commit device QR secrets, credentials, or personal data in images.
+
+The five Codex Body source PNGs are converted for production with:
+
+```bash
+python3 tools/generate_codex_body_assets.py
+```
+
+The dependency-free deterministic converter validates 240 × 320, 8-bit RGB,
+non-interlaced PNG input and writes `main/generated/codex_body_*.rgb565` as
+little-endian RGB565 bytes for LVGL 9.5 `LV_COLOR_FORMAT_RGB565`. Each immutable
+frame is 153,600 bytes; all five consume 768,000 bytes (750 KiB) of Flash when
+embedded. The UI points LVGL directly at embedded Flash data and keeps no
+full-screen mutable frame in RAM. Its retained UI has four LVGL objects (root,
+background image, and two quota bars); the bars draw in the normal LVGL path
+without a screen-sized canvas.
 
 ## Music and sound effects
 

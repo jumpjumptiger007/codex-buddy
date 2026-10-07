@@ -33,14 +33,19 @@ for forbidden in (
 
 assert startup.index("bsp_lvgl_lock") < startup.index("passport_ui_shell_create")
 assert startup.index("passport_ui_shell_create") < startup.index("bsp_lvgl_unlock")
-assert "passport_ui_shell.c" in component
+assert '"codex_body_assets.c"' in component
+assert '"passport_ui_quota_bar.c"' in component
+for state in ("offline", "idle", "working", "attention", "done"):
+    assert f'"generated/codex_body_{state}.rgb565"' in component
 assert "demo_" not in component
 assert "ui_pixel" not in component
 assert '"bsp_pins.h"' in shell and "BSP_LCD_W, BSP_LCD_H" in shell
 assert "lv_screen_load(shell->root)" in shell
-assert "lv_obj_add_flag(shell->voice_panel, LV_OBJ_FLAG_HIDDEN)" in shell
-assert "lv_obj_add_flag(shell->toast_panel, LV_OBJ_FLAG_HIDDEN)" in shell
-assert "BSP_BTN_" not in startup + shell
+assert "lv_image_set_src(shell->background, background)" in shell
+assert "lv_obj_add_event_cb" in shell
+assert "lv_obj_delete" in shell
+assert "lv_event_get_code(event) != LV_EVENT_DRAW_MAIN" in shell
+assert "passport_ui_quota_bar_from_view" in shell
 assert "passport_ui_model.h" in (ROOT / "main/passport_ui_model.c").read_text(
     encoding="utf-8"
 )
