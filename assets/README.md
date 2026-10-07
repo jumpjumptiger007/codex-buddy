@@ -34,7 +34,21 @@ Store reusable source images and generated display assets in `images/`.
 - Preserve editable sources where licensing permits, and record the source and license.
 - Never commit device QR secrets, credentials, or personal data in images.
 
-The five Codex Body source PNGs are converted for production with:
+The five 240 × 320 source PNGs are user-provided Codex Body product artwork,
+explicitly authorized for this repository; no third-party license is asserted.
+They preserve the five frozen lifecycle scenes. Only the battery status region
+`(x=192, y=8, 33×21)` and footer instruction region `(x=71, y=300, 98×12)` have
+bounded microcopy edits: the footer now says
+“VIEW ONLY,” and the header status area is clear so it does not imply a live
+battery reading.
+
+Reproduce the bounded artwork edits with:
+
+```bash
+python3 tools/edit_codex_body_microcopy.py
+```
+
+Then convert the source PNGs for production with:
 
 ```bash
 python3 tools/generate_codex_body_assets.py
@@ -45,9 +59,11 @@ non-interlaced PNG input and writes `main/generated/codex_body_*.rgb565` as
 little-endian RGB565 bytes for LVGL 9.5 `LV_COLOR_FORMAT_RGB565`. Each immutable
 frame is 153,600 bytes; all five consume 768,000 bytes (750 KiB) of Flash when
 embedded. The UI points LVGL directly at embedded Flash data and keeps no
-full-screen mutable frame in RAM. Its retained UI has four LVGL objects (root,
-background image, and two quota bars); the bars draw in the normal LVGL path
-without a screen-sized canvas.
+full-screen mutable frame in RAM. Its six retained LVGL objects are the root,
+background image, two quota bars, and two compact quota readouts. Readouts use
+the 8 px UNSCII pixel font and show only source-provided remaining percentages
+(`--` when unavailable or invalid). Their two fixed text buffers use 32 bytes
+total; bars draw in the normal LVGL path without a screen-sized canvas.
 
 ## Music and sound effects
 

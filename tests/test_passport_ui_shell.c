@@ -1,5 +1,7 @@
 #include <assert.h>
+#include <math.h>
 #include <stddef.h>
+#include <stdio.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -18,6 +20,8 @@ static size_t s_draw_count;
 static lv_area_t s_draw_areas[DRAW_CAPACITY];
 static lv_color_t s_draw_colors[DRAW_CAPACITY];
 static lv_layer_t s_layer;
+
+lv_font_t lv_font_unscii_8;
 
 const uint8_t offline_data[1] __asm__(
     "_binary_codex_body_offline_rgb565_start") = {0};
@@ -47,7 +51,12 @@ lv_obj_t *lv_image_create(lv_obj_t *parent)
     object->image = true;
     return object;
 }
-lv_obj_t *lv_label_create(lv_obj_t *parent) { return new_object(parent); }
+lv_obj_t *lv_label_create(lv_obj_t *parent)
+{
+    lv_obj_t *object = new_object(parent);
+    object->label = true;
+    return object;
+}
 void lv_obj_set_pos(lv_obj_t *object, int32_t x, int32_t y)
 {
     object->x = x;
@@ -87,6 +96,26 @@ void lv_obj_set_style_pad_all(lv_obj_t *object, int32_t padding, uint32_t select
     (void)padding;
     (void)selector;
 }
+void lv_obj_set_style_text_font(lv_obj_t *object, const lv_font_t *font,
+                                uint32_t selector)
+{
+    (void)object;
+    (void)font;
+    (void)selector;
+}
+void lv_obj_set_style_text_color(lv_obj_t *object, lv_color_t color,
+                                 uint32_t selector)
+{
+    (void)selector;
+    object->text_color = color;
+}
+void lv_obj_set_style_text_align(lv_obj_t *object,
+                                 lv_text_align_t alignment,
+                                 uint32_t selector)
+{
+    (void)selector;
+    object->text_align = alignment;
+}
 void lv_obj_remove_flag(lv_obj_t *object, lv_obj_flag_t flag)
 {
     (void)object;
@@ -122,6 +151,17 @@ void lv_image_set_antialias(lv_obj_t *object, bool enabled)
 {
     (void)object;
     assert(!enabled);
+}
+void lv_label_set_text_static(lv_obj_t *label, const char *text)
+{
+    assert(label && label->label);
+    label->text = text;
+    ++label->invalidate_count;
+}
+void lv_label_set_long_mode(lv_obj_t *label, lv_label_long_mode_t long_mode)
+{
+    assert(label && label->label);
+    label->long_mode = long_mode;
 }
 void lv_draw_fill_dsc_init(lv_draw_fill_dsc_t *descriptor)
 {
@@ -207,6 +247,16 @@ static void test_retained_shell_and_live_quota_bars(void)
            shell.weekly_quota_bar->height == 8);
     assert(shell.short_quota_draw.filled_pixels == 0);
     assert(shell.weekly_quota_draw.filled_pixels == 0);
+    assert(shell.short_quota_readout->x == PASSPORT_UI_QUOTA_READOUT_X);
+    assert(shell.short_quota_readout->y == PASSPORT_UI_QUOTA_READOUT_SHORT_Y);
+    assert(shell.weekly_quota_readout->y == PASSPORT_UI_QUOTA_READOUT_WEEKLY_Y);
+    assert(shell.short_quota_readout->width == PASSPORT_UI_QUOTA_READOUT_WIDTH);
+    assert(shell.short_quota_readout->height == PASSPORT_UI_QUOTA_READOUT_HEIGHT);
+    assert(shell.short_quota_readout->text == shell.short_quota_text);
+    assert(shell.weekly_quota_readout->text == shell.weekly_quota_text);
+    assert(strcmp(shell.short_quota_text, "5h left --") == 0);
+    assert(strcmp(shell.weekly_quota_text, "week left --") == 0);
+    assert(shell.short_quota_readout->text_align == LV_TEXT_ALIGN_RIGHT);
 
     lv_obj_t *const root = shell.root;
     lv_obj_t *const background = shell.background;
@@ -227,6 +277,10 @@ static void test_retained_shell_and_live_quota_bars(void)
         assert(passport_ui_shell_update(&shell, &view));
         assert(shell.short_quota_draw.filled_pixels == expected[i]);
         assert(shell.weekly_quota_draw.filled_pixels == expected[i]);
+        char expected_text[16];
+        (void)snprintf(expected_text, sizeof(expected_text), "5h left %.0f%%",
+                       values[i]);
+        assert(strcmp(shell.short_quota_text, expected_text) == 0);
         assert(shell.background->image_source ==
                passport_ui_shell_background_for_lifecycle(
                    PASSPORT_UI_LIFECYCLE_WORKING));
@@ -247,11 +301,13 @@ static void test_retained_shell_and_live_quota_bars(void)
     assert(shell.background->image_source ==
            passport_ui_shell_background_for_lifecycle(
                PASSPORT_UI_LIFECYCLE_OFFLINE));
+    assert(strcmp(shell.short_quota_text, "5h left --") == 0);
 
     view.short_window.remaining_percent_present = true;
     view.short_window.remaining_percent = 35.0;
     assert(passport_ui_shell_update(&shell, &view));
     assert(shell.short_quota_draw.filled_pixels == 49);
+    assert(strcmp(shell.short_quota_text, "5h left 35%") == 0);
     assert(shell.background->image_source ==
            passport_ui_shell_background_for_lifecycle(
                PASSPORT_UI_LIFECYCLE_OFFLINE));
@@ -263,6 +319,7 @@ static void test_retained_shell_and_live_quota_bars(void)
     view.weekly_window.remaining_percent = 35.0;
     assert(passport_ui_shell_update(&shell, &view));
     assert(shell.weekly_quota_draw.filled_pixels == 49);
+    assert(strcmp(shell.weekly_quota_text, "week left 35%") == 0);
     assert(shell.short_quota_draw.filled_pixels == 0);
     assert(shell.background->image_source ==
            passport_ui_shell_background_for_lifecycle(
@@ -283,6 +340,73 @@ static void test_retained_shell_and_live_quota_bars(void)
     assert(s_draw_colors[0] == 0x1A1B2A);
     assert(s_draw_areas[s_draw_count - 1].y1 == 283);
     assert(s_draw_colors[s_draw_count - 1] == 0x627EAD);
+
+    /* Values that round to the same pixel width still update the displayed
+     * percent. The UI displays rounded source-provided remaining percent. */
+    passport_ui_view_init(&view);
+    view.short_window.available = true;
+    view.short_window.remaining_percent_present = true;
+    view.short_window.remaining_percent = 50.49;
+    assert(passport_ui_shell_update(&shell, &view));
+    const uint16_t same_width = shell.short_quota_draw.filled_pixels;
+    const uint32_t previous_invalidations =
+        shell.short_quota_readout->invalidate_count;
+    assert(strcmp(shell.short_quota_text, "5h left 50%") == 0);
+    view.short_window.remaining_percent = 50.51;
+    assert(passport_ui_shell_update(&shell, &view));
+    assert(shell.short_quota_draw.filled_pixels == same_width);
+    assert(strcmp(shell.short_quota_text, "5h left 51%") == 0);
+    assert(shell.short_quota_readout->invalidate_count ==
+           previous_invalidations + 1);
+
+    struct {
+        bool available;
+        bool present;
+        double value;
+        bool used_only;
+    } invalid_cases[] = {
+        {false, true, 50.0, false},
+        {true, false, 50.0, false},
+        {true, true, NAN, false},
+        {true, true, INFINITY, false},
+        {true, true, -INFINITY, false},
+        {true, true, -0.01, false},
+        {true, true, 100.01, false},
+        {true, false, 0.0, true},
+    };
+    for (size_t i = 0; i < sizeof(invalid_cases) / sizeof(invalid_cases[0]); ++i) {
+        passport_ui_view_init(&view);
+        view.short_window.available = invalid_cases[i].available;
+        view.short_window.remaining_percent_present = invalid_cases[i].present;
+        view.short_window.remaining_percent = invalid_cases[i].value;
+        if (invalid_cases[i].used_only) {
+            view.short_window.used_percent_present = true;
+            view.short_window.used_percent = 30.0;
+        }
+        assert(passport_ui_shell_update(&shell, &view));
+        assert(shell.short_quota_draw.filled_pixels == 0);
+        assert(strcmp(shell.short_quota_text, "5h left --") == 0);
+    }
+
+    const double boundary_percent[] = {0, 1, 50, 99, 100};
+    const char *const boundary_text[] = {
+        "5h left 0%", "5h left 1%", "5h left 50%", "5h left 99%",
+        "5h left 100%",
+    };
+    const uint16_t boundary_width[] = {0, 1, 71, 140, 141};
+    for (size_t i = 0; i < sizeof(boundary_percent) / sizeof(boundary_percent[0]); ++i) {
+        passport_ui_view_init(&view);
+        view.short_window.available = true;
+        view.short_window.remaining_percent_present = true;
+        view.short_window.remaining_percent = boundary_percent[i];
+        assert(passport_ui_shell_update(&shell, &view));
+        assert(strcmp(shell.short_quota_text, boundary_text[i]) == 0);
+        assert(shell.short_quota_draw.filled_pixels == boundary_width[i]);
+    }
+
+    assert(shell.short_quota_text[sizeof(shell.short_quota_text) - 1] == '\0');
+    assert(s_object_count == PASSPORT_UI_SHELL_OBJECT_COUNT);
+    assert(s_root_count == 1 && s_screen_load_count == 1 && s_delete_count == 0);
 
     const size_t object_count = s_object_count;
     assert(!passport_ui_shell_create(&shell, &view));

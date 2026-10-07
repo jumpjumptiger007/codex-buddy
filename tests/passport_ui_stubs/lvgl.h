@@ -73,6 +73,8 @@ typedef struct _lv_obj_t {
     bool image;
     const lv_image_dsc_t *image_source;
     uint32_t invalidate_count;
+    lv_text_align_t text_align;
+    bool label;
     void (*event_cb)(lv_event_t *event);
     void *event_user_data;
 } lv_obj_t;
@@ -86,6 +88,7 @@ struct _lv_event_t {
 
 extern lv_font_t lv_font_montserrat_14;
 extern lv_font_t lv_font_montserrat_20;
+extern lv_font_t lv_font_unscii_8;
 
 #define LV_OPA_COVER 255u
 #define LV_OPA_TRANSP 0u

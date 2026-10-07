@@ -14,6 +14,7 @@
 typedef struct {
     bool valid_fill;
     uint16_t filled_pixels;
+    uint8_t display_percent;
 } passport_ui_quota_bar_t;
 
 /* Uses only a valid, explicitly source-provided remaining percentage. */

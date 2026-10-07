@@ -1,5 +1,6 @@
 #include "passport_ui_shell.h"
 
+#include <stdio.h>
 #include <string.h>
 
 #include "bsp_pins.h"
@@ -14,6 +15,8 @@
 #define COLOR_WEEK_SEPARATOR 0x7398C8
 #define COLOR_WEEK_TOP 0xECF3FF
 #define COLOR_WEEK_BOTTOM 0x627EAD
+#define COLOR_QUOTA_TEXT_FIVE 0xFFE49A
+#define COLOR_QUOTA_TEXT_WEEK 0xB7D7FF
 #define QUOTA_SEGMENT_WIDTH 7
 #define QUOTA_SEGMENT_LIGHT_WIDTH 6
 
@@ -99,11 +102,38 @@ static void update_bar(lv_obj_t *object,
     }
 }
 
+static void update_readout(lv_obj_t *object,
+                           char *retained_text,
+                           size_t text_capacity,
+                           const char *prefix,
+                           const passport_ui_quota_view_t *quota)
+{
+    const passport_ui_quota_bar_t bar =
+        passport_ui_quota_bar_from_view(quota);
+    char next_text[PASSPORT_UI_QUOTA_READOUT_TEXT_CAPACITY];
+    if (bar.valid_fill) {
+        (void)snprintf(next_text, sizeof(next_text), "%s %u%%", prefix,
+                       (unsigned)bar.display_percent);
+    } else {
+        (void)snprintf(next_text, sizeof(next_text), "%s --", prefix);
+    }
+
+    const size_t next_length = strlen(next_text) + 1;
+    if (next_length > text_capacity || strcmp(retained_text, next_text) == 0) {
+        return;
+    }
+    memcpy(retained_text, next_text, next_length);
+    /* Rebind the same shell-owned static buffer so LVGL refreshes its cached
+     * text layout without allocating a replacement string. */
+    lv_label_set_text_static(object, retained_text);
+}
+
 bool passport_ui_shell_update(passport_ui_shell_t *shell,
                               const passport_ui_view_t *view)
 {
     if (!shell || !shell->root || !shell->background ||
-        !shell->short_quota_bar || !shell->weekly_quota_bar || !view) {
+        !shell->short_quota_bar || !shell->weekly_quota_bar ||
+        !shell->short_quota_readout || !shell->weekly_quota_readout || !view) {
         return false;
     }
 
@@ -118,7 +148,35 @@ bool passport_ui_shell_update(passport_ui_shell_t *shell,
                &view->short_window);
     update_bar(shell->weekly_quota_bar, &shell->weekly_quota_draw,
                &view->weekly_window);
+    update_readout(shell->short_quota_readout, shell->short_quota_text,
+                   sizeof(shell->short_quota_text), "5h left",
+                   &view->short_window);
+    update_readout(shell->weekly_quota_readout, shell->weekly_quota_text,
+                   sizeof(shell->weekly_quota_text), "week left",
+                   &view->weekly_window);
     return true;
+}
+
+static lv_obj_t *create_quota_readout(lv_obj_t *root,
+                                      int32_t y,
+                                      uint32_t text_color,
+                                      const char *text)
+{
+    lv_obj_t *label = lv_label_create(root);
+    if (!label) return NULL;
+    lv_obj_set_pos(label, PASSPORT_UI_QUOTA_READOUT_X, y);
+    lv_obj_set_size(label, PASSPORT_UI_QUOTA_READOUT_WIDTH,
+                    PASSPORT_UI_QUOTA_READOUT_HEIGHT);
+    lv_obj_set_style_bg_opa(label, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(label, 0, 0);
+    lv_obj_set_style_radius(label, 0, 0);
+    lv_obj_set_style_pad_all(label, 0, 0);
+    lv_obj_set_style_text_font(label, &lv_font_unscii_8, 0);
+    lv_obj_set_style_text_color(label, lv_color_hex(text_color), 0);
+    lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_RIGHT, 0);
+    lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_CLIP);
+    lv_label_set_text_static(label, text);
+    return label;
 }
 
 bool passport_ui_shell_create(passport_ui_shell_t *shell,
@@ -181,6 +239,15 @@ bool passport_ui_shell_create(passport_ui_shell_t *shell,
                              &shell->weekly_quota_draw)) {
         goto failed;
     }
+
+    shell->short_quota_readout = create_quota_readout(
+        shell->root, PASSPORT_UI_QUOTA_READOUT_SHORT_Y,
+        COLOR_QUOTA_TEXT_FIVE, shell->short_quota_text);
+    if (!shell->short_quota_readout) goto failed;
+    shell->weekly_quota_readout = create_quota_readout(
+        shell->root, PASSPORT_UI_QUOTA_READOUT_WEEKLY_Y,
+        COLOR_QUOTA_TEXT_WEEK, shell->weekly_quota_text);
+    if (!shell->weekly_quota_readout) goto failed;
 
     if (!passport_ui_shell_update(shell, initial_view)) goto failed;
     lv_screen_load(shell->root);

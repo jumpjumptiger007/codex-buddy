@@ -1,6 +1,7 @@
 import hashlib
 import importlib.util
 import struct
+import subprocess
 import tempfile
 import zlib
 from pathlib import Path
@@ -14,14 +15,23 @@ MODULE_SPEC = importlib.util.spec_from_file_location(
 )
 converter = importlib.util.module_from_spec(MODULE_SPEC)
 MODULE_SPEC.loader.exec_module(converter)
+EDIT_SPEC = importlib.util.spec_from_file_location(
+    "edit_codex_body_microcopy", ROOT / "tools/edit_codex_body_microcopy.py"
+)
+microcopy = importlib.util.module_from_spec(EDIT_SPEC)
+EDIT_SPEC.loader.exec_module(microcopy)
 
 EXPECTED_SHA256 = {
-    "offline": "c2141e1f0b48398a17c0d6e0871efdd07d76662614da86120deee00daf8bc5df",
-    "idle": "6f02b44c37136091e3763ac16f54dc29c214e9b4546170528101eeffd76529c5",
-    "working": "10669a323f2d2fc373e50127d42b3471858465be9209fd022cd713731c243796",
-    "attention": "00cfbe15fdfff64cab6a38d37e95471ba1f0e30b7a4fdcd52c7ba7948c85b857",
-    "done": "346c2ed64924507b07cbf828f102e318082dc4b2cd168b5e427195fe69297d30",
+    "offline": "690335f970af9a61c127eabff973c15c830fcd95eff919ec30670f31791e5a09",
+    "idle": "bb91eedee94b618bd77191c302bf14c22b8e53d0e28f4e5b09b57eb9171ad0b0",
+    "working": "3c7872d8604a53204383295c1954f7468f88febec02e2a1d10ef5edd11e4f381",
+    "attention": "b24dd2e189ab5ba6af0c3629e1be50da134a70be70a4537ef5da411a59c2b5e1",
+    "done": "78be728c70e8b99b71f5bcabe1406ec5c4bb45fd85fe124e21d08512508d238b",
 }
+
+BASE_SHA = "8e4d8568ed0f4666513f4e3f049a0c180cfadad0"
+ALLOWED_PIXEL_BOXES = ((192, 8, 33, 21), (71, 300, 98, 12))
+QUOTA_INTERIORS = ((77, 255, 141, 8), (77, 276, 141, 8))
 
 
 def chunk(kind, data):
@@ -45,11 +55,36 @@ for name, expected_hash in EXPECTED_SHA256.items():
     assert source_path.is_file(), f"missing source image: {source_path}"
     source_data = source_path.read_bytes()
     assert hashlib.sha256(source_data).hexdigest() == expected_hash
-    width, height, _ = converter.png_rgb_bytes(source_data)
+    width, height, source_data_pixels = converter.png_rgb_bytes(source_data)
     assert (width, height) == (240, 320)
     generated = (GENERATED / f"codex_body_{name}.rgb565").read_bytes()
     assert len(generated) == converter.BYTES_PER_FRAME
     assert generated == converter.convert_png(source_data)
+
+    baseline_data = subprocess.check_output(
+        ["git", "show", f"{BASE_SHA}:assets/images/codex-body/{name}.png"],
+        cwd=ROOT,
+    )
+    base_width, base_height, base_pixels = converter.png_rgb_bytes(baseline_data)
+    assert (base_width, base_height) == (240, 320)
+    assert microcopy.apply(base_pixels) == source_data_pixels
+    changed_pixels = 0
+    for y in range(320):
+        for x in range(240):
+            offset = (y * 240 + x) * 3
+            if source_data_pixels[offset : offset + 3] != base_pixels[offset : offset + 3]:
+                changed_pixels += 1
+                assert any(
+                    bx <= x < bx + bw and by <= y < by + bh
+                    for bx, by, bw, bh in ALLOWED_PIXEL_BOXES
+                ), f"{name}.png changed outside approved microcopy boxes at {x},{y}"
+    assert changed_pixels > 0
+
+    for x, y, width, height in QUOTA_INTERIORS:
+        for row in range(y, y + height):
+            start = (row * 240 + x) * 3
+            end = (row * 240 + x + width) * 3
+            assert source_data_pixels[start:end] == base_pixels[start:end]
 
 with tempfile.TemporaryDirectory() as temporary:
     output_dir = Path(temporary)
