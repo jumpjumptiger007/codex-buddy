@@ -20,15 +20,15 @@ static lv_color_t s_draw_colors[DRAW_CAPACITY];
 static lv_layer_t s_layer;
 
 const uint8_t offline_data[1] __asm__(
-    "_binary_generated_codex_body_offline_rgb565_start") = {0};
+    "_binary_codex_body_offline_rgb565_start") = {0};
 const uint8_t idle_data[1] __asm__(
-    "_binary_generated_codex_body_idle_rgb565_start") = {0};
+    "_binary_codex_body_idle_rgb565_start") = {0};
 const uint8_t working_data[1] __asm__(
-    "_binary_generated_codex_body_working_rgb565_start") = {0};
+    "_binary_codex_body_working_rgb565_start") = {0};
 const uint8_t attention_data[1] __asm__(
-    "_binary_generated_codex_body_attention_rgb565_start") = {0};
+    "_binary_codex_body_attention_rgb565_start") = {0};
 const uint8_t done_data[1] __asm__(
-    "_binary_generated_codex_body_done_rgb565_start") = {0};
+    "_binary_codex_body_done_rgb565_start") = {0};
 
 static lv_obj_t *new_object(lv_obj_t *parent)
 {

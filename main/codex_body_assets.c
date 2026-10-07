@@ -4,7 +4,7 @@
 
 #define DECLARE_FRAME(name) \
     extern const uint8_t codex_body_##name##_start[] \
-        __asm__("_binary_generated_codex_body_" #name "_rgb565_start")
+        __asm__("_binary_codex_body_" #name "_rgb565_start")
 
 DECLARE_FRAME(offline);
 DECLARE_FRAME(idle);
